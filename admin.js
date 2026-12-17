@@ -11,54 +11,18 @@ async function login() {
     const errorBox = document.getElementById("error");
     errorBox.innerText = "";
 
+    if (!email || !password) {
+        errorBox.innerText = "Please enter both email and password!";
+        return;
+    }
+
     try {
-        const snapshot = await db.ref("general/settings").once("value");
-        const data = snapshot.val();
-
-        console.log("Firebase login data:", data);
-
-        // Check system data exists
-        if (!data) {
-            errorBox.innerText = "System not configured!";
-            return;
-        }
-
-        // SAFE STRING CONVERSION (fix trim errors)
-        const correctEmail = String(data.mail ?? "").trim();
-        const correctPassword = String(data.password ?? "").trim();
-
-        // Basic validation
-        if (!correctEmail || !correctPassword) {
-            errorBox.innerText = "Login credentials missing in database!";
-            return;
-        }
-
-        let emailError = "";
-        let passwordError = "";
-
-        // EMAIL CHECK
-        if (email !== correctEmail) {
-            emailError = "Invalid email";
-        }
-
-        // PASSWORD CHECK
-        if (password !== correctPassword) {
-            passwordError = "Invalid password";
-        }
-
-        // SHOW ERRORS
-        if (emailError || passwordError) {
-            errorBox.innerText = [emailError, passwordError]
-                .filter(Boolean)
-                .join(" | ");
-            return;
-        }
+        // Firebase Authentication හරහා server එකෙන් check කිරීම (Database එකෙන් නොවේ)
+        await firebase.auth().signInWithEmailAndPassword(email, password);
 
         // SUCCESS LOGIN
         document.getElementById("loginOverlay").style.display = "none";
         document.getElementById("admin").style.display = "block";
-
-        console.log("Login successful!");
 
         loadProjectsToConsole();
         loadProjectsToTable();
@@ -67,8 +31,8 @@ async function login() {
         loadExperienceTable();
 
     } catch (err) {
-        console.error("Login error:", err);
-        errorBox.innerText = "Login failed. Try again!";
+        console.error("Login error:", err.code);
+        errorBox.innerText = "Invalid email or password!";
     }
 }
 
